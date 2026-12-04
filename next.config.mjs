@@ -1,12 +1,32 @@
+import { isAbsolute, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 import { withSentryConfig } from "@sentry/nextjs/config";
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
+const handoffSourceMaps = process.env.SENTRY_MAP_HANDOFF === "true";
+
+async function injectServerDebugIds({ distDir }) {
+  const cli = process.env.SENTRY_HANDOFF_CLI;
+  if (!cli || !isAbsolute(cli)) {
+    throw new Error("Missing the verified Sentry CLI for the source-map handoff.");
+  }
+  execFileSync(cli, ["sourcemaps", "inject", "."], {
+    cwd: resolve(distDir, "server"),
+    env: { HOME: process.env.RUNNER_TEMP, NODE_ENV: "production" },
+    stdio: "inherit",
+  });
+}
+
+const nextConfig = {
+  productionBrowserSourceMaps: handoffSourceMaps,
+  ...(handoffSourceMaps ? { compiler: { runAfterProductionCompile: injectServerDebugIds } } : {}),
+  ...(handoffSourceMaps ? { turbopack: { debugIds: true } } : {}),
+};
 
 const isHostedBuild = process.env.VERCEL === "1" && Boolean(process.env.VERCEL_DEPLOYMENT_ID);
 
 export default withSentryConfig(nextConfig, {
-  sourcemaps: { disable: !isHostedBuild },
-  useRunAfterProductionCompileHook: isHostedBuild ? undefined : false,
+  sourcemaps: { disable: handoffSourceMaps || !isHostedBuild },
+  useRunAfterProductionCompileHook: isHostedBuild && !handoffSourceMaps ? undefined : false,
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
