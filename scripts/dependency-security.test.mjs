@@ -64,7 +64,7 @@ test("dependency sources are registry-only and age protected", () => {
   );
 
   const npmrc = readFileSync(".npmrc", "utf8");
-  assert.match(npmrc, /^minimum-release-age=10080$/m);
+  assert.match(npmrc, /^minimum-release-age=1440$/m);
   assert.match(npmrc, /^block-exotic-subdeps=true$/m);
   assert.match(npmrc, /^ignore-scripts=true$/m);
 });

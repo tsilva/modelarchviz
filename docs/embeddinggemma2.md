@@ -30,7 +30,7 @@ Numerical tests require Python 3.12+ and the existing constrained JAX notebook e
 
 ```bash
 uv venv /tmp/modelarchviz-model-check --python 3.12
-uv pip install --python /tmp/modelarchviz-model-check/bin/python --exclude-newer '7 days' -r requirements-notebooks-jax.txt torch
+uv pip install --python /tmp/modelarchviz-model-check/bin/python --exclude-newer '24 hours' -r requirements-notebooks-jax.txt torch
 /tmp/modelarchviz-model-check/bin/python -m unittest discover -s scripts -p test_embeddinggemma2.py -v
 ```
 
