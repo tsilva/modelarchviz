@@ -42,11 +42,12 @@ Use **Actions → Production delivery → Run workflow → main** with **stage_p
 
 GitHub Actions seals the source maps from the exact Production build and removes them from the prebuilt deployment. The trusted shared upload job reads the central Sentry upload token from Infisical and confirms that Sentry processed the bundle before Production promotion. The build receives only public Sentry configuration.
 
-## Documentation-only changes
+## Automatic release filtering
 
 CI still runs on `main`. Before automatic delivery, GitHub compares the candidate
-with the previous successful automatic run. Changes confined to Markdown under
-`docs/`, root documentation and recognized standalone tests skip deployment.
+with the last confirmed promotion. Changes limited to Markdown in `docs/`,
+allowlisted root documents and recognized standalone tests skip deployment.
+An explicitly skipped delivery cannot become the comparison baseline.
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
@@ -66,7 +67,8 @@ The full manifest and its digest identify the dependencies of each deployment.
 Routine builds may omit unchanged upload bytes. Every missing local file must
 already match in storage. The publisher passes its verified index
 directly to promotion for checksum validation and caching. An unavailable
-index falls back to the full handoff.
+index falls back to the full handoff. Changes to delivery, asset generation or
+storage also require a complete handoff. Both paths check every public asset.
 
 During an active release, run the bounded owner verifier from the reviewed
 shared workflow checkout with the Production delivery run ID and main SHA.
