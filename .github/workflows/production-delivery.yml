@@ -131,7 +131,7 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/next-release.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
+    uses: tsilva/.github/.github/workflows/next-release.yml@230a2659d436b881b1c0743b03f749b9d1a00d29
     with:
       project_id: prj_lp2S0Pn0viZIiiGplSG8l9RzJtcx
       project_name: modelarchviz

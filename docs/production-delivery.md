@@ -56,9 +56,21 @@ requests when changing delivery settings.
 
 The full manifest and its digest identify the dependencies of each deployment.
 Routine builds may omit unchanged upload bytes. Every missing local file must
-already match in storage. If the CDN challenges a runner, verify the manifest
-and all responses independently after the storage step, then dispatch
-`public-asset-receipt.yml` as the owner with that run ID and digest.
+already match in storage. The publisher passes its verified index
+directly to promotion for checksum validation and caching. An unavailable
+index falls back to the full handoff.
+
+During an active release, run the bounded owner verifier from the reviewed
+shared workflow checkout with the Production delivery run ID and main SHA.
+
+```sh
+node .github/actions/publish-r2-assets/confirm-next.mjs modelarchviz RUN_ID SHA
+```
+
+It waits for successful storage on that attempt, checks public files and
+anonymous Next responses, then dispatches the owner receipt if verification
+is still active. A challenged runner needs the exact run, attempt and digest.
+
 A full rerun sends every file. Preserve older assets through rollback and
 open-session coverage. After promotion the browser checks the canonical
 homepage and its exact deployment IDs.
