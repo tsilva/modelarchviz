@@ -1,12 +1,19 @@
 name: Production delivery
+run-name: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) && 'Audit public HTML cache' || 'Production delivery' }}
 
 on:
+  schedule:
+    - cron: '27 3 * * *'
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
+      cache_audit:
+        type: boolean
+        description: Only audit public HTML caching without deployment or purge
+        default: false
       stage_prebuilt:
         description: Stage and verify a GitHub-built artifact without changing production domains
         type: boolean
@@ -16,14 +23,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-secret-delivery
+  group: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) && 'cache-audit' || 'production-secret-delivery' }}
   cancel-in-progress: false
 
 jobs:
+  cache:
+    needs: eligibility
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' || inputs.cache_audit == true) ||
+       (needs.eligibility.result == 'success' && needs.eligibility.outputs.publish == 'true' && !inputs.stage_prebuilt))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    with:
+      audit: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) }}
+
   eligibility:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
+      ((github.event_name == 'workflow_dispatch' && !inputs.cache_audit) ||
        (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
         github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.conclusion == 'success' &&
@@ -35,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/release-eligibility.yml@2b59b6b44f77fbea8925c9c5f6bc7c33761dcd27
+    uses: tsilva/.github/.github/workflows/release-eligibility.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
 
   deliver:
     needs: eligibility
@@ -55,8 +76,9 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/next-release.yml@a160737d516e003eb882635058702e6ee89abce1
+    uses: tsilva/.github/.github/workflows/next-release.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
     with:
+      cache-contract: true
       purge-homepage: true
       parallel-preparation: true
       # Incomplete comparisons must transfer all bytes. A delta still verifies every object.
