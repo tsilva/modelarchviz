@@ -13,6 +13,8 @@ concurrency:
   group: lighthouse-ci-${{ github.ref }}
   cancel-in-progress: false
 
+# Use Production delivery with cache_audit for a read-only freshness check.
+# This separate schedule scores the last promoted release.
 jobs:
   audit:
     uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
