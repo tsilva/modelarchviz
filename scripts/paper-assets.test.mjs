@@ -39,3 +39,12 @@ test("the owner receipt is scoped to this repository and the successful storage 
   assert.ok(workflow.includes('name="public-assets-$RELEASE-$attempt-$DIGEST"'));
   assert.doesNotMatch(workflow, /actions\/checkout|id-token: write/);
 });
+
+test("CI generates model inputs once before reusing them for type checking and build", () => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.match(scripts.test, /\bpnpm test:highlights\b/);
+  assert.match(scripts["test:highlights"], /^pnpm generate:model-artifacts && /);
+  const ci = readFileSync(".github/actions/node-pnpm-checks/action.yml", "utf8");
+  assert.match(ci, /run: pnpm test\n[\s\S]*run: pnpm exec tsc --noEmit\n[\s\S]*node --test scripts\/model-highlight-catalog\.test\.mjs\s+pnpm exec next build\n[\s\S]*git diff --exit-code/);
+  assert.doesNotMatch(ci, /pnpm (?:run )?(?:generate:model-artifacts|build|typecheck)\b/);
+});

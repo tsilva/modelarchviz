@@ -58,6 +58,7 @@ jobs:
     uses: tsilva/.github/.github/workflows/next-release.yml@2b59b6b44f77fbea8925c9c5f6bc7c33761dcd27
     with:
       parallel-preparation: true
+      # Incomplete comparisons must transfer all bytes. A delta still verifies every object.
       full-handoff: ${{ needs.eligibility.outputs.incremental != 'true' }}
       project_id: prj_lp2S0Pn0viZIiiGplSG8l9RzJtcx
       project_name: modelarchviz
