@@ -55,8 +55,9 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/next-release.yml@2b59b6b44f77fbea8925c9c5f6bc7c33761dcd27
+    uses: tsilva/.github/.github/workflows/next-release.yml@a160737d516e003eb882635058702e6ee89abce1
     with:
+      purge-homepage: true
       parallel-preparation: true
       # Incomplete comparisons must transfer all bytes. A delta still verifies every object.
       full-handoff: ${{ needs.eligibility.outputs.incremental != 'true' }}
