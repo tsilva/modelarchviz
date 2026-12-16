@@ -28,3 +28,14 @@ test("the public paper index binds every PDF to its exact contents", async () =>
     else process.env.NEXT_R2 = prior;
   }
 });
+
+test("the owner receipt is scoped to this repository and the successful storage attempt", () => {
+  const workflow = readFileSync(".github/workflows/public-asset-receipt.yml", "utf8");
+  assert.ok(workflow.includes('run-name: R2 ${{ inputs.run_id }}-${{ inputs.attempt }} ${{ inputs.manifest }}'));
+  assert.ok(workflow.includes('"$GITHUB_REPOSITORY_ID" == 1253290016'));
+  assert.ok(workflow.includes('api="repos/tsilva/modelarchviz/actions/runs/$RELEASE"'));
+  assert.ok(workflow.includes('"$attempt" == "$EXPECTED_ATTEMPT"'));
+  assert.match(workflow, /Publish and verify immutable storage"[\s\S]*?\.conclusion == "success"/);
+  assert.ok(workflow.includes('name="public-assets-$RELEASE-$attempt-$DIGEST"'));
+  assert.doesNotMatch(workflow, /actions\/checkout|id-token: write/);
+});
