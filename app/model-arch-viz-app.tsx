@@ -764,10 +764,14 @@ const resnetVariants: ModelVariantDefinition[] = resnetVariantDefinitions.map((v
   };
 });
 
-const paperPdfAssetVersion = "20261007";
+const paperHashes: Record<string, string> = JSON.parse(process.env.NEXT_PUBLIC_PAPER_HASHES || "{}");
 
 function paperPdfUrl(modelId: string) {
-  return `/papers/${modelId}.pdf?v=${paperPdfAssetVersion}`;
+  const name = modelId + ".pdf";
+  const digest = paperHashes[name];
+  const cdn = process.env.NEXT_PUBLIC_PAPER_CDN;
+  if (!digest) return "/papers/" + name;
+  return (cdn ? cdn + "/site-assets/" + digest : "") + "/papers/" + name + "?v=" + digest;
 }
 
 function makeTransformerEncoderBlock(index: number, defaultExpanded = false): ArchNode {

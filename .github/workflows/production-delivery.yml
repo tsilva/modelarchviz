@@ -66,22 +66,77 @@ jobs:
             echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  production:
+  checks:
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
-    name: Production
+    name: Verify the exact Production CI run
+    if: >-
+      needs.changes.outputs.docs_only != 'true' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
+    permissions:
+      contents: read
+      actions: read
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
+    with:
+      verify-caller-boundaries: false
+
+  secrets:
+    needs: checks
+    name: Check committed secrets before production delivery
+    uses: ./.github/workflows/secret-scanning.yml
+
+  deliver:
+    needs: secrets
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-prebuilt-pipeline.yml@main
+    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+  publish:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    needs: deliver
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
+    uses: tsilva/.github/.github/workflows/next-release.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
     with:
       project_id: prj_lp2S0Pn0viZIiiGplSG8l9RzJtcx
       project_name: modelarchviz
       production_domains: '["modelarchviz.tsilva.eu"]'
       public_environment: '["NEXT_PUBLIC_SENTRY_DSN","SENTRY_ORG","SENTRY_PROJECT"]'
-      inject_browser_maps: true
-      next_server_maps: true
-      stage_prebuilt: ${{ inputs.stage_prebuilt == true }}
+      promote: ${{ !inputs.stage_prebuilt }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

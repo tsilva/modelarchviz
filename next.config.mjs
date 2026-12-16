@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { withSentryConfig } from "@sentry/nextjs/config";
@@ -16,7 +18,18 @@ async function injectServerDebugIds({ distDir }) {
   });
 }
 
+const papers = Object.fromEntries(readdirSync("public/papers")
+  .filter(name => /^[a-z0-9-]+\.pdf$/.test(name))
+  .map(name => [name, createHash("sha256").update(readFileSync("public/papers/" + name)).digest("hex")]));
+
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_PAPER_HASHES: JSON.stringify(papers),
+    NEXT_PUBLIC_PAPER_CDN: process.env.NEXT_R2 === "true" ? "https://assets-modelarchviz.tsilva.eu" : "",
+  },
+  ...(process.env.NEXT_R2 === "true"
+    ? { assetPrefix: "https://assets-modelarchviz.tsilva.eu/site-assets/next" }
+    : {}),
   productionBrowserSourceMaps: handoffSourceMaps,
   ...(handoffSourceMaps ? { compiler: { runAfterProductionCompile: injectServerDebugIds } } : {}),
   ...(handoffSourceMaps ? { turbopack: { debugIds: true } } : {}),

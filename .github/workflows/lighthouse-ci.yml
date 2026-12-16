@@ -1,19 +1,21 @@
 name: Lighthouse CI
 
 on:
-  push:
-    branches: ["main"]
+  schedule:
+    - cron: "24 4 * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  actions: read
+  contents: read
 
 concurrency:
-  group: lighthouse-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: lighthouse-ci-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   audit:
-    uses: tsilva/.github/.github/workflows/lighthouse-ci.yml@main
+    uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
     with:
       url: "https://modelarchviz.tsilva.eu/"
-      sample_timings: true
+      shared-browser: true

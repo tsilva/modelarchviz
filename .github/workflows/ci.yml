@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     name: Verify dependencies and application
-    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@main
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
     with:
       node-version: "24"
       timeout-minutes: 20

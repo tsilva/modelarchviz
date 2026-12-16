@@ -1,6 +1,6 @@
 # Production delivery
 
-A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After checking which files changed, the workflow calls the shared `production-prebuilt-pipeline.yml`, which runs every stage below. After secret scanning, it calls `production-runtime-sync.yml@main` in public `tsilva/.github`. That entry point calls the trusted OIDC workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `production-sentry-prebuilt.yml@main` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
+A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After secret scanning, it calls `production-runtime-sync.yml` in public `tsilva/.github`. That entry point calls the trusted OIDC workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `next-release.yml` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
 
 Automatic delivery accepts only successful main-push CI from this repository,
 for the same SHA as the delivery run and the current head of `main`. The CI
@@ -42,3 +42,24 @@ with the previous successful automatic run. Changes confined to Markdown under
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
+
+## Immutable public files
+
+The pinned shared `next-release.yml` sets `NEXT_R2=true` for staging.
+After sealing source maps it extracts Next.js browser assets and the public paper PDFs.
+The public origin is `https://assets-modelarchviz.tsilva.eu`. Keep the Worker matched
+to the reviewed workflow revision and the site bucket. Only public assets
+belong there. Keep browser workers and API routes on the site origin.
+
+The full manifest and its digest identify the dependencies of each deployment.
+Routine builds may omit unchanged upload bytes. Every missing local file must
+already match in storage. If the CDN challenges a runner, verify the manifest
+and all responses independently after the storage step, then dispatch
+`public-asset-receipt.yml` as the owner with that run ID and digest.
+A full rerun sends every file. Preserve older assets through rollback and
+open-session coverage. After promotion the browser checks the canonical
+homepage and its exact deployment IDs.
+
+Lighthouse scores run daily and on manual request. Scheduled checks skip
+a deployment that already has a successful audit. Delivery still verifies
+the promoted version on every release.
