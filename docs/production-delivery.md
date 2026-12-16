@@ -49,7 +49,10 @@ The pinned shared `next-release.yml` sets `NEXT_R2=true` for staging.
 After sealing source maps it extracts Next.js browser assets and the public paper PDFs.
 The public origin is `https://assets-modelarchviz.tsilva.eu`. Keep the Worker matched
 to the reviewed workflow revision and the site bucket. Only public assets
-belong there. Keep browser workers and API routes on the site origin.
+belong there. Keep browser workers and API routes on the site origin. Configure a
+Cloudflare response rule for errors under the asset host’s public prefix
+so premature requests receive no-store. Verify both anonymous and CORS
+requests when changing delivery settings.
 
 The full manifest and its digest identify the dependencies of each deployment.
 Routine builds may omit unchanged upload bytes. Every missing local file must
