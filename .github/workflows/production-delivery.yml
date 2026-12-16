@@ -20,57 +20,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  changes:
-    name: Check for documentation-only changes
+  eligibility:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-       github.event.workflow_run.repository.id == github.repository_id &&
-       github.event.workflow_run.head_sha == github.sha &&
-       github.event.workflow_run.head_repository.id == github.repository_id)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    permissions:
-      actions: read
-      contents: read
-    outputs:
-      docs_only: ${{ steps.diff.outputs.docs_only }}
-    steps:
-      - name: Compare with the last successful automatic delivery
-        id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 0; fi
-          repo="repos/$GITHUB_REPOSITORY"
-          runs="$repo/actions/workflows/production-delivery.yml/runs"
-          # Keep delivery enabled if history is unavailable or the comparison could be incomplete.
-          if base=$(gh api "$runs?event=workflow_run&branch=main&status=success&per_page=20" |
-              jq -r --argjson run "$GITHUB_RUN_NUMBER" --arg head "$GITHUB_SHA" '
-                first(.workflow_runs[] | select(.run_number < $run and .head_sha != $head) | .head_sha) // empty') &&
-             [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
-             gh api "$repo/compare/$base...$GITHUB_SHA" |
-              jq -e --arg base "$base" '
-                def doc:
-                  test("^docs/.+[.]md\\z") or
-                  test("^(README|CONTRIBUTING|CHANGELOG|CODE_OF_CONDUCT|SECURITY|AGENTS|CLAUDE|SPECS|RELEASE_CHECKLIST|DESIGN_SYSTEM|CONTEXT|PLAN)[.]md\\z");
-                .status == "ahead" and .merge_base_commit.sha == $base and
-                (.files | type == "array" and length > 0 and length < 300 and
-                  all(.[]; (.filename | doc) and ((.previous_filename // .filename) | doc)))' >/dev/null
-          then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-            echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-  checks:
-    needs: changes
-    name: Verify the exact Production CI run
-    if: >-
-      needs.changes.outputs.docs_only != 'true' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
@@ -84,28 +35,11 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
-    with:
-      verify-caller-boundaries: false
-
-  secrets:
-    needs: checks
-    name: Check committed secrets before production delivery
-    uses: ./.github/workflows/secret-scanning.yml
+    uses: tsilva/.github/.github/workflows/release-eligibility.yml@2b59b6b44f77fbea8925c9c5f6bc7c33761dcd27
 
   deliver:
-    needs: secrets
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-        github.event.workflow_run.repository.id == github.repository_id &&
-        github.event.workflow_run.head_repository.id == github.repository_id))
+    needs: eligibility
+    if: needs.eligibility.result == 'success' && needs.eligibility.outputs.publish == 'true'
     permissions:
       contents: read
       actions: read
@@ -115,24 +49,16 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   publish:
+    needs: eligibility
+    if: needs.eligibility.result == 'success' && needs.eligibility.outputs.publish == 'true'
     permissions:
       contents: read
       actions: read
       id-token: write
-    needs: deliver
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-        github.event.workflow_run.repository.id == github.repository_id &&
-        github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/next-release.yml@230a2659d436b881b1c0743b03f749b9d1a00d29
+    uses: tsilva/.github/.github/workflows/next-release.yml@2b59b6b44f77fbea8925c9c5f6bc7c33761dcd27
     with:
+      parallel-preparation: true
+      full-handoff: ${{ needs.eligibility.outputs.incremental != 'true' }}
       project_id: prj_lp2S0Pn0viZIiiGplSG8l9RzJtcx
       project_name: modelarchviz
       production_domains: '["modelarchviz.tsilva.eu"]'

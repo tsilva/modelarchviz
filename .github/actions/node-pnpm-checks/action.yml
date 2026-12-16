@@ -11,10 +11,13 @@ runs:
       run: pnpm test
     - name: Type-check
       shell: bash
-      run: pnpm typecheck
+      # test:highlights above generated the inputs for both steps.
+      run: pnpm exec tsc --noEmit
     - name: Build
       shell: bash
-      run: pnpm build
+      run: |
+        node --test scripts/model-highlight-catalog.test.mjs
+        pnpm exec next build
     - name: Verify generated artifacts are committed
       shell: bash
       run: git diff --exit-code

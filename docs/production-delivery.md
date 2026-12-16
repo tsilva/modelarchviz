@@ -2,6 +2,14 @@
 
 A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After secret scanning, it calls `production-runtime-sync.yml` in public `tsilva/.github`. That entry point calls the trusted OIDC workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `next-release.yml` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
 
+On main pushes CI scans the exact file snapshot alongside application checks.
+The shared eligibility workflow checks CI and compares changes concurrently.
+Missing matching snapshot evidence requires a fresh scan before delivery.
+Only setup can overlap configuration sync. Production settings, build and
+submission require confirmed sync. Artifact processing can start during staging,
+but promotion requires matching staged evidence and completed verification.
+A failed stage can leave unused immutable artifacts.
+
 Automatic delivery accepts only successful main-push CI from this repository,
 for the same SHA as the delivery run and the current head of `main`. The CI
 workflow path, immutable repository IDs, run ID and rerun attempt are checked
@@ -38,7 +46,7 @@ GitHub Actions seals the source maps from the exact Production build and removes
 
 CI still runs on `main`. Before automatic delivery, GitHub compares the candidate
 with the previous successful automatic run. Changes confined to Markdown under
-`docs/` and the root documentation files listed in the workflow skip deployment.
+`docs/`, root documentation and recognized standalone tests skip deployment.
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
