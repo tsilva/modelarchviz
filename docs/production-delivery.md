@@ -89,20 +89,18 @@ Lighthouse scores run daily and on manual request. Scheduled checks skip
 a deployment that already has a successful audit. Delivery still verifies
 the promoted version on every release.
 
-## Public homepage freshness
+## Public page freshness
 
-The build generates the homepage. Cloudflare caches anonymous HTTPS requests
-to `https://modelarchviz.tsilva.eu/` for 24 hours using the Cloudflare-only
-header in `vercel.json`. Browsers revalidate. Exclude query strings, cookies,
-authorization, ranges and Next.js data or prefetch requests. Include PURGE
-beside GET and HEAD in the cache rule so URL invalidation matches.
+Cloudflare caches anonymous HTML for the homepage and model detail pages
+for 24 hours. The Cloudflare-only header in `vercel.json` opts pages in.
+Browsers revalidate. Exclude queries, cookies, credentials, ranges, framework
+payloads and prefetch requests. Keep PURGE beside GET and HEAD in the rule.
 
-Keep `purge-homepage: true` on the pinned shared release. After promotion,
-the isolated reader purges only this site's homepage. The browser check
-requires the matching purge, release and assets. On a failed check, verify
-the active alias before retrying. On rollback purge the same URL and verify
-the restored version. When the policy changes, verify a still-fresh HIT is
-replaced before expiry and the next HIT serves the correct release.
+Keep the publisher's homepage purge. After promotion, the pinned
+`invalidate` job purges `modelarchviz.tsilva.eu`, including new and retired
+routes. Pin it to the cache contract revision. Leave the separate asset
+host untouched. On rollback, purge the same site hostname and verify the
+restored release on the homepage and individual pages.
 
 ## Public HTML verification
 
