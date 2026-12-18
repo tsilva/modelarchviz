@@ -94,7 +94,7 @@ the promoted version on every release.
 Cloudflare caches anonymous HTML for the homepage and model detail pages
 for 24 hours. The Cloudflare-only header in `vercel.json` opts pages in.
 Browsers revalidate. Exclude queries, cookies, credentials, ranges, framework
-payloads and prefetch requests. Keep PURGE beside GET and HEAD in the rule.
+payloads and Next.js router prefetch requests. Keep PURGE beside GET and HEAD in the rule.
 
 Keep the publisher's homepage purge. After promotion, the pinned
 `invalidate` job purges `modelarchviz.tsilva.eu`, including new and retired
@@ -111,7 +111,9 @@ for the promoted release at the original Cloudflare location before expiry.
 If routing changes completely, both browser contexts must return HITs for
 that release in two consecutive rounds before expiry. This verifies freshness
 at the new edge. A stale response blocks this fallback. The browser revalidates HTML. Query, cookie, authorization
-and range requests and Next.js data and prefetch requests must bypass shared caching.
+and range requests and Next.js data and router prefetch requests must bypass shared caching.
+Anonymous browser GETs with `Sec-Purpose: prefetch` can reuse warm HTML.
+Cloudflare can return HTTP 503 for cold prefetches without contacting the origin.
 Keep the separate live bundle check enabled.
 
 For a read-only check, run **Production delivery** on main with only
