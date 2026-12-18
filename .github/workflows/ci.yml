@@ -17,7 +17,7 @@ jobs:
         github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
     name: Verify dependencies and application
-    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
     with:
       reuse-hosted-node: true
       node-version: "24"
