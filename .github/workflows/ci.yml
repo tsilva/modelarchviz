@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     name: Verify dependencies and application
-    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
     with:
       reuse-hosted-node: true
       node-version: "24"
@@ -22,6 +22,6 @@ jobs:
   snapshot:
     name: Production snapshot
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: tsilva/.github/.github/workflows/secret-scanning.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/secret-scanning.yml@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
     with:
       current_files: true
