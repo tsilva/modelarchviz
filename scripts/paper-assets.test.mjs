@@ -29,15 +29,13 @@ test("the public paper index binds every PDF to its exact contents", async () =>
   }
 });
 
-test("the owner receipt is scoped to this repository and the successful storage attempt", () => {
-  const workflow = readFileSync(".github/workflows/public-asset-receipt.yml", "utf8");
-  assert.ok(workflow.includes('run-name: R2 ${{ inputs.run_id }}-${{ inputs.attempt }} ${{ inputs.manifest }}'));
-  assert.ok(workflow.includes('"$GITHUB_REPOSITORY_ID" == 1253290016'));
-  assert.ok(workflow.includes('api="repos/tsilva/modelarchviz/actions/runs/$RELEASE"'));
-  assert.ok(workflow.includes('"$attempt" == "$EXPECTED_ATTEMPT"'));
-  assert.match(workflow, /Publish and verify immutable storage"[\s\S]*?\.conclusion == "success"/);
-  assert.ok(workflow.includes('name="public-assets-$RELEASE-$attempt-$DIGEST"'));
-  assert.doesNotMatch(workflow, /actions\/checkout|id-token: write/);
+test("the registered Next.js publisher runs without a local receipt", () => {
+  const workflow = readFileSync(".github/workflows/production-delivery.yml", "utf8");
+  assert.match(workflow, /uses: tsilva\/\.github\/\.github\/workflows\/next-release\.yml@[a-f0-9]{40}\s/);
+  assert.match(workflow, /project_name: modelarchviz\s/);
+  assert.match(workflow, /cache-contract: true/);
+  assert.match(workflow, /purge-homepage: true/);
+  assert.equal(readdirSync(".github/workflows").includes("public-asset-receipt.yml"), false);
 });
 
 test("CI generates model inputs once before reusing them for type checking and build", () => {

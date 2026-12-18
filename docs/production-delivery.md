@@ -68,18 +68,13 @@ Routine builds may omit unchanged upload bytes. Every missing local file must
 already match in storage. The publisher passes its verified index
 directly to promotion for checksum validation and caching. An unavailable
 index falls back to the full handoff. Changes to delivery, asset generation or
-storage also require a complete handoff. Both paths check every public asset.
+storage also require a complete handoff. Both paths verify every stored object.
 
-During an active release, run the bounded owner verifier from the reviewed
-shared workflow checkout with the Production delivery run ID and main SHA.
-
-```sh
-node .github/actions/publish-r2-assets/confirm-next.mjs modelarchviz RUN_ID SHA
-```
-
-It waits for successful storage on that attempt, checks public files and
-anonymous Next responses, then dispatches the owner receipt if verification
-is still active. A challenged runner needs the exact run, attempt and digest.
+The hosted publisher verifies the public manifest, changed files and anonymous
+Next.js responses after storage succeeds. Carry forward only unchanged files
+from a verified promotion. Missing history requires a full check. An identified
+Cloudflare challenge still requires a successful independent hosted read with
+the same headers, byte and digest checks. No operator receipt is accepted.
 
 A full rerun sends every file. Preserve older assets through rollback and
 open-session coverage. After promotion the browser checks the canonical
