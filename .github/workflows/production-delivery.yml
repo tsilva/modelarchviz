@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/release-eligibility.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/release-eligibility.yml@5401ad6fb90b7ce4a2a1867b334c278a2636ac95
 
   deliver:
     needs: eligibility
@@ -65,7 +65,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@bfbc8c863d2086abc0ff7eec365749c181a5db42
+    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@5401ad6fb90b7ce4a2a1867b334c278a2636ac95
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
@@ -76,7 +76,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/next-release.yml@80d3ba6db89ed975a3c9abe44798f1b35bcf8113
+    uses: tsilva/.github/.github/workflows/next-release.yml@5401ad6fb90b7ce4a2a1867b334c278a2636ac95
     with:
       cache-contract: true
       purge-homepage: true
