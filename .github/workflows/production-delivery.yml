@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/release-eligibility.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/release-eligibility.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
 
   deliver:
     needs: eligibility
