@@ -2317,10 +2317,10 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
     nodes: [
       {
         id: "input",
-        label: "input",
+        label: "Input",
         type: "FlatVector",
         kind: "input",
-        badges: ["784->784"],
+        badges: ["784"],
         sourceRefs: {
           pytorch: ["train_inputs-torch-tensor","code.4","n-n-n-n","n-n-n-n.2","code.5","code.6","logits-model-train_inputs"],
           jax: ["train_inputs-jnp-array","code.4","n-n-n-n","n-n-n-n.2","code.5","code.6","params-model-init-jax-random-prngkey-n-train_inputs","train_step.loss_fn.logits-model-apply-current_params-inputs"],
@@ -2333,24 +2333,20 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
       },
       {
         id: "hidden.1",
-        label: "hidden.1",
+        label: "Hidden 1",
         type: "HiddenLayer",
         kind: "group",
-        summary: "dense + sigmoid",
+        summary: "Linear → Sigmoid",
         badges: ["784->128"],
         sourceRefs: {
-          pytorch: [],
-          jax: [],
+          pytorch: ["mlp.forward.hn_pre-self-hiddenn-x", "mlp.forward.hn-torch-sigmoid-hn_pre"],
+          jax: ["mlp.__call__.hn_pre-hiddenn-x", "mlp.__call__.hn-nn-sigmoid-hn_pre"],
         },
-        focusRef: {
-          pytorch: "mlp.input_dim-n",
-          jax: "mlp.hidden_dim-int-n",
-        },
-        includeChildRefs: true,
+        includeChildRefs: false,
         children: [
           {
             id: "hidden.1.dense",
-            label: "dense",
+            label: "Linear",
             type: "Linear",
             kind: "linear",
             badges: ["784->128"],
@@ -2366,7 +2362,7 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
           },
           {
             id: "hidden.1.sigmoid",
-            label: "sigmoid",
+            label: "Sigmoid",
             type: "Activation",
             kind: "activation",
             badges: ["128->128"],
@@ -2384,24 +2380,20 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
       },
       {
         id: "hidden.2",
-        label: "hidden.2",
+        label: "Hidden 2",
         type: "HiddenLayer",
         kind: "group",
-        summary: "dense + sigmoid",
+        summary: "Linear → Sigmoid",
         badges: ["128->128"],
         sourceRefs: {
-          pytorch: [],
-          jax: [],
+          pytorch: ["mlp.forward.hn_pre-self-hiddenn-hn", "mlp.forward.hn-torch-sigmoid-hn_pre.2"],
+          jax: ["mlp.__call__.hn_pre-hiddenn-hn", "mlp.__call__.hn-nn-sigmoid-hn_pre.2"],
         },
-        focusRef: {
-          pytorch: "mlp.hidden_dim-n",
-          jax: "mlp.hidden_dim-int-n",
-        },
-        includeChildRefs: true,
+        includeChildRefs: false,
         children: [
           {
             id: "hidden.2.dense",
-            label: "dense",
+            label: "Linear",
             type: "Linear",
             kind: "linear",
             badges: ["128->128"],
@@ -2417,7 +2409,7 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
           },
           {
             id: "hidden.2.sigmoid",
-            label: "sigmoid",
+            label: "Sigmoid",
             type: "Activation",
             kind: "activation",
             badges: ["128->128"],
@@ -2435,7 +2427,7 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
       },
       {
         id: "output",
-        label: "output",
+        label: "Output",
         type: "Linear",
         kind: "linear",
         badges: ["128->10"],
@@ -2451,10 +2443,10 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
       },
       {
         id: "logits",
-        label: "logits",
+        label: "Logits",
         type: "ClassScores",
         kind: "head",
-        badges: ["10->10"],
+        badges: ["10"],
         sourceRefs: {
           pytorch: ["mlp.forward.logits-self-output-hn","mlp.forward.return-logits"],
           jax: ["mlp.__call__.logits-output-hn","mlp.__call__.return-logits"],
@@ -4122,7 +4114,7 @@ const modelDefinitions: Record<ModelId, ModelDefinition> = {
         label: "Feature Extractor",
         type: "Group",
         kind: "group",
-        summary: "13 ops",
+        summary: "15 ops",
         defaultExpanded: true,
         sourceRefs: {
           pytorch: ["alexnet.nn-convnd-n-n-kernel_size-n-stride-n","alexnet.nn-relu-inplace-true","alexnet.nn-localresponsenorm-size-n-alpha-ne-n-beta-n-k-n","alexnet.nn-maxpoolnd-kernel_size-n-stride-n","alexnet.nn-convnd-n-n-kernel_size-n-padding-n","alexnet.nn-relu-inplace-true.2","alexnet.nn-localresponsenorm-size-n-alpha-ne-n-beta-n-k-n.2","alexnet.nn-maxpoolnd-kernel_size-n-stride-n.2","alexnet.nn-convnd-n-n-kernel_size-n-padding-n.2","alexnet.nn-relu-inplace-true.3","alexnet.nn-convnd-n-n-kernel_size-n-padding-n.3","alexnet.nn-relu-inplace-true.4","alexnet.nn-convnd-n-n-kernel_size-n-padding-n.4","alexnet.nn-relu-inplace-true.5","alexnet.nn-maxpoolnd-kernel_size-n-stride-n.3","alexnet.code.4"],
@@ -8704,58 +8696,11 @@ export function validateModelCatalog(bundle: ModelSourceBundle) {
 }
 
 function ChevronIcon({ expanded }: { expanded: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-      <path
-        d={expanded ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"}
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
+  return <span aria-hidden="true" className={expanded ? "symbol down" : "symbol right"} />;
 }
 
 function PaneIcon({ pane }: { pane: PaneKey }) {
-  if (pane === "architecture") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-        <path d="M3 4h4M9 4h4M5 4v4m0 0h6m0-4v8M3 12h4m2 0h4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
-      </svg>
-    );
-  }
-
-  if (pane === "paper") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-        <path d="M4 2.5h5l3 3v8H4z" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.4" />
-        <path d="M9 2.5v3h3M6 8h4M6 10.5h4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.4" />
-      </svg>
-    );
-  }
-
-  if (pane === "chat") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-        <path
-          d="M3 4.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3.8a2 2 0 0 1-2 2H8l-3.2 2.4v-2.4H5a2 2 0 0 1-2-2Z"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.5"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-      <path d="M6 4L3 8l3 4M10 4l3 4-3 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
-    </svg>
-  );
+  return <span aria-hidden="true" className={`symbol ${pane}`} />;
 }
 
 function ArrowIcon({ direction }: { direction: "left" | "right" }) {
@@ -8825,21 +8770,6 @@ function FullscreenIcon({ active }: { active: boolean }) {
           strokeWidth="1.6"
         />
       )}
-    </svg>
-  );
-}
-
-function ColabIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-      <path
-        d="M5.1 5.1a3.4 3.4 0 0 1 5.8 0M5.1 10.9a3.4 3.4 0 0 0 5.8 0M5.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM13.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-      />
     </svg>
   );
 }
@@ -9086,7 +9016,6 @@ function ArchitectureTree({
         <TreeNode
           key={node.id}
           node={node}
-          depth={0}
           selectedId={selectedId}
           onSelect={onSelect}
           expanded={expanded}
@@ -9100,7 +9029,6 @@ function ArchitectureTree({
 
 function TreeNode({
   node,
-  depth,
   selectedId,
   onSelect,
   expanded,
@@ -9108,7 +9036,6 @@ function TreeNode({
   query,
 }: {
   node: ArchNode;
-  depth: number;
   selectedId: string | null;
   onSelect: (node: ArchNode) => void;
   expanded: Set<string>;
@@ -9119,9 +9046,14 @@ function TreeNode({
   const isExpanded = expanded.has(node.id);
   const renderedChildren = isExpanded ? node.children ?? node.lazyChildren?.() : undefined;
   const isSelected = selectedId === node.id;
+  const detail = node.summary ?? node.type;
+  const showDetail =
+    detail.toLowerCase() !== node.label.toLowerCase() &&
+    !(node.kind === "activation" && node.type === "Activation") &&
+    node.type !== "ClassScores";
   const isDimmed =
     query.length > 1 &&
-    !`${node.label} ${node.type} ${node.id}`.toLowerCase().includes(query.toLowerCase());
+    !`${node.label} ${node.type} ${node.id} ${detail}`.toLowerCase().includes(query.toLowerCase());
 
   const toggleExpanded = () => {
     const next = new Set(expanded);
@@ -9133,65 +9065,44 @@ function TreeNode({
     setExpanded(next);
   };
 
-  if (node.kind === "head") {
-    return (
-      <button
-        className={`head-tile ${isSelected ? "selected" : ""} ${isDimmed ? "dimmed" : ""}`}
-        data-kind={node.kind}
-        onClick={() => onSelect(node)}
-      >
-        <span className="head-tile-main">
-          <strong className="head-label">{node.label}</strong>
-          {node.badges?.map((badge) => (
-            <span className="badge" key={badge}>
-              {badge}
-            </span>
-          ))}
-        </span>
-        {isSelected ? <small>id: {node.id}</small> : null}
-      </button>
-    );
-  }
-
-  const row = (
-    <button
-      className={`arch-row ${isSelected ? "selected" : ""} ${isDimmed ? "dimmed" : ""}`}
-      data-kind={node.kind}
-      onClick={() => onSelect(node)}
-    >
-      <span className="row-left">
-        <span className="chevron spacer" aria-hidden="true" />
-        <span className="node-main">
-          <strong>{node.label}</strong>
-          <span>{node.type}</span>
-        </span>
-      </span>
-      <span className="row-right">
-        {node.summary ? <span className="summary">{node.summary}</span> : null}
-        {node.badges?.map((badge) => (
-          <span className="badge" key={badge}>
-            {badge}
-          </span>
-        ))}
-      </span>
-    </button>
-  );
-
   return (
     <div className="node-wrap">
-      <div className="node-row" style={{ "--depth": depth } as React.CSSProperties}>
+      <div className={`node-row ${isSelected ? "selected" : ""} ${isDimmed ? "dimmed" : ""}`}>
         {hasChildren ? (
           <button
             type="button"
             className="chevron"
-            aria-label={isExpanded ? "Collapse group" : "Expand group"}
+            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${node.label}`}
             aria-expanded={isExpanded}
             onClick={toggleExpanded}
           >
             <ChevronIcon expanded={isExpanded} />
           </button>
         ) : null}
-        {row}
+        <button
+          type="button"
+          className="arch-row"
+          data-kind={node.kind}
+          title={`${node.id} · ${node.type}`}
+          aria-pressed={isSelected}
+          onClick={() => {
+            if (hasChildren && !isExpanded) toggleExpanded();
+            onSelect(node);
+          }}
+        >
+          <span className={`symbol layer-icon ${node.id === "output" ? "target" : node.kind}`} aria-hidden="true" />
+          <span className="node-main">
+            <strong>{node.label}</strong>
+            {showDetail ? <span>{detail}</span> : null}
+          </span>
+          {node.badges?.length ? (
+            <span className="row-right">
+              {node.badges.map((badge) => (
+                <span key={badge}>{badge.replace(/\s*(?:->|→)\s*/g, " → ")}</span>
+              ))}
+            </span>
+          ) : null}
+        </button>
       </div>
       {renderedChildren?.length ? (
         <div className={node.id.endsWith(".heads") ? "head-grid" : "children"}>
@@ -9199,7 +9110,6 @@ function TreeNode({
             <TreeNode
               key={child.id}
               node={child}
-              depth={depth + 1}
               selectedId={selectedId}
               onSelect={onSelect}
               expanded={expanded}
@@ -9340,11 +9250,16 @@ function CodeEditor({
       return;
     }
 
+    const top = selectedLine.offsetTop - editor.scrollTop;
+    if (top >= 0 && top + selectedLine.offsetHeight * 2 <= editor.clientHeight) {
+      return;
+    }
+
     const centerOffset = Math.max(24, Math.floor((editor.clientHeight - selectedLine.offsetHeight) / 2));
     const centeredTop = selectedLine.offsetTop - centerOffset;
     editor.scrollTo({
       top: Math.max(0, centeredTop),
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }, [firstScrollLine, scrollLineKey, language, model.id, selected?.id]);
 
@@ -9389,38 +9304,34 @@ function CodeEditor({
   return (
     <section id="code-pane" className="code-pane">
       <div className="pane-toolbar code-toolbar">
-        <div className="tab-group file-tab-group">
-          <span className="editor-file-name">{currentFile.fileName}</span>
-          <a
-            className="colab-link"
-            href={colabUrl(currentFile.notebookName)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Open ${currentFile.fileName} in Google Colab`}
-            title={`Open ${currentFile.fileName} in Google Colab`}
-          >
-            <ColabIcon />
-            <span>Colab</span>
-          </a>
+        <span className="editor-file-name" title={currentFile.fileName}>{currentFile.fileName}</span>
+        <div className="language-switch" role="radiogroup" aria-label="Select code language">
+          {(Object.keys(languageLabels) as CodeLanguage[]).map((entry) => (
+            <label key={entry}>
+              <input
+                type="radio"
+                name="code-language"
+                checked={language === entry}
+                onChange={() => {
+                  setLanguage(entry);
+                  onAgentCodeSelectionChange(null);
+                  onUserCodeSelectionChange(null);
+                }}
+              />
+              {languageLabels[entry]}
+            </label>
+          ))}
         </div>
-        <div className="tab-group language-tab-group">
-          <select
-            className="language-select"
-            aria-label="Select code language"
-            value={language}
-            onChange={(event) => {
-              setLanguage(event.currentTarget.value as CodeLanguage);
-              onAgentCodeSelectionChange(null);
-              onUserCodeSelectionChange(null);
-            }}
-          >
-            {(Object.keys(languageLabels) as CodeLanguage[]).map((entry) => (
-              <option value={entry} key={entry}>
-                {languageLabels[entry]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <a
+          className="colab-link"
+          href={colabUrl(currentFile.notebookName)}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${currentFile.fileName} in Google Colab`}
+        >
+          <span><span className="colab-prefix">Open in </span>Colab</span>
+          <span className="symbol external" aria-hidden="true" />
+        </a>
       </div>
       {activeUserSelection ? (
         <div className="code-selection-status user-code-selection-status">
@@ -9927,6 +9838,19 @@ function PaperPane({
   );
 }
 
+// PDF.js decodes the CCITT scans in the MLP paper with its JBIG2 module.
+// Resolve it through Next so the worker can request the content-hashed asset.
+class PaperBinaryDataFactory {
+  async fetch({ kind, filename }: { kind: string; filename: string }) {
+    if (kind !== "wasmUrl" || filename !== "jbig2.wasm") {
+      throw new Error(`Unsupported PDF resource: ${filename}`);
+    }
+    const response = await fetch(new URL("pdfjs-dist/wasm/jbig2.wasm", import.meta.url));
+    if (!response.ok) throw new Error(`PDF decoder request failed: ${response.status}`);
+    return new Uint8Array(await response.arrayBuffer());
+  }
+}
+
 function PdfViewer({
   model,
   paperSelection,
@@ -9972,7 +9896,10 @@ function PdfViewer({
       try {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        loadingTask = pdfjs.getDocument({ url: model.paper.pdfUrl });
+        loadingTask = pdfjs.getDocument({
+          url: model.paper.pdfUrl,
+          BinaryDataFactory: PaperBinaryDataFactory,
+        });
         const pdf = await loadingTask.promise;
         if (cancelled) {
           void pdf.destroy();
@@ -10747,19 +10674,14 @@ export default function ModelArchVizApp({ modelId, sourceBundle }: ModelArchVizA
   const renderPane = (pane: PaneKey) => {
     if (pane === "architecture") {
       return (
-        <section id="architecture-pane" className="architecture-pane">
-          <div className="pane-toolbar">
-            <div>
-              <h1>Architecture</h1>
-              <p>{model.stats}</p>
-            </div>
-            <VariantSlider model={model} onVariantChange={updateVariant} />
-          </div>
+        <section id="architecture-pane" className="architecture-pane" aria-label="Architecture">
+          <VariantSlider model={model} onVariantChange={updateVariant} />
           <div className="tree-scroll">
             <ArchitectureTree
               nodes={model.nodes}
               selectedId={selected?.id ?? null}
               onSelect={(node) => {
+                setUserCodeSelection(null);
                 setAgentCodeSelection(null);
                 setSelectedByModel((current) => ({
                   ...current,
@@ -10776,6 +10698,17 @@ export default function ModelArchVizApp({ modelId, sourceBundle }: ModelArchVizA
               query={query}
             />
           </div>
+          <button
+            type="button"
+            className="paper-shortcut"
+            title={model.paper.title}
+            aria-label={`${visibleColumns.paper ? "Hide" : "Show"} ${model.paper.title}`}
+            aria-expanded={visibleColumns.paper}
+            onClick={() => toggleColumn("paper")}
+          >
+            <PaneIcon pane="paper" />
+            {model.label} ({model.paper.publishedDate.slice(0, 4)})
+          </button>
         </section>
       );
     }
@@ -10835,24 +10768,16 @@ export default function ModelArchVizApp({ modelId, sourceBundle }: ModelArchVizA
             </option>
           ))}
         </select>
-        <div className="header-spacer" />
         <div className="search-field">
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="icon">
-            <path
-              d="M7 12a5 5 0 114-2l2.5 2.5"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="1.6"
-            />
-          </svg>
+          <span className="symbol search" aria-hidden="true" />
           <input
+            aria-label="Find layer"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={model.id === "gpt2" ? "Find layer or head" : "Find layer"}
           />
         </div>
-        <div className="column-toggles" aria-label="Visible columns">
+        <div className="column-toggles" role="group" aria-label="Visible columns">
           {paneOrder.map((pane) => (
             <button
               className={`column-toggle ${visibleColumns[pane] ? "active" : ""}`}

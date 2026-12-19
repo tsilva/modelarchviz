@@ -12,9 +12,10 @@ the architecture diagram and source paper or model card.
 
 ## Try it
 
-Open [ModelArchViz](https://modelarchviz.tsilva.eu/), choose a model, and
-expand an architecture block. Select one of its nodes and switch between
-PyTorch and JAX to compare the matching code.
+Open [MLP in ModelArchViz](https://modelarchviz.tsilva.eu/models/mlp) and
+select **Hidden 1**. The block expands and highlights the projection and
+sigmoid in the code. Switch between **PyTorch** and **JAX** to compare them.
+Select **MLP (1986)** at the bottom of the architecture pane to open the paper.
 
 ## Run locally
 

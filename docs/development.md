@@ -21,7 +21,11 @@ The chat pane calls AgentBridge during local development. Production and Vercel 
 Build tooling pins `glob` 14.0.2, `minimatch` 11.0.1, `path-scurry` 3.0.0 and the nonrecursive matcher 1.0.1 to address glob cancellation and pattern amplification advisories. The seven-day package hold and existing exception are retained; the new exceptions cover only these exact user-approved versions.
 
 Sentry 11 uses the `@sentry/nextjs/config` build entry point and enables logs by default. Client and server integrations retain tracing and replay settings and explicitly disable personal, request, queue, and content data collection.
-The paper viewer initializes PDF.js with its document parameter object; generated artifacts keep the served worker synchronized with the installed PDF.js version.
+The paper viewer uses the generated worker from the installed PDF.js version.
+Next.js bundles the [JBIG2 decoder](licenses/LICENSE_JBIG2) and the
+[PDF.js bindings](licenses/LICENSE_PDFJS_JBIG2) from the same package as a
+hashed asset. When testing the viewer, open the MLP paper and check that
+the scanned article appears above the copyright footer.
 
 Secret scanning checks changed commits. After a rewritten push whose previous commit is unavailable or is not an ancestor, it scans the full current branch history. Pull requests still require a valid base revision. Run `python3 .github/scripts/test_secret_scan.py` to verify this handling without credentials.
 

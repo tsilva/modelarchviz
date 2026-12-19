@@ -156,6 +156,20 @@ test("every catalog operation resolves semantically matching source", () => {
   }
 });
 
+test("MLP hidden groups highlight only the projection and sigmoid in the forward pass", () => {
+  for (const language of ["pytorch", "jax"]) {
+    for (const index of [1, 2]) {
+      const lines = resolvedText("mlp", `hidden.${index}`, language).split("\n");
+      const projection = language === "pytorch" ? "self.hidden" : "hidden";
+      const activation = language === "pytorch" ? "torch" : "nn";
+      assert.deepEqual(lines.map((line) => line.split("#")[0].trim()), [
+        `h${index}_pre = ${projection}${index}(${index === 1 ? "x" : "h1"})`,
+        `h${index} = ${activation}.sigmoid(h${index}_pre)`,
+      ]);
+    }
+  }
+});
+
 test("regression mappings resolve the intended architecture operations", () => {
   const alexNetFeatureOperations = [
     ["features.conv1", /nn\.Conv2d\(3, 96,/],
