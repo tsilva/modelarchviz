@@ -9838,19 +9838,6 @@ function PaperPane({
   );
 }
 
-// PDF.js decodes the CCITT scans in the MLP paper with its JBIG2 module.
-// Resolve it through Next so the worker can request the content-hashed asset.
-class PaperBinaryDataFactory {
-  async fetch({ kind, filename }: { kind: string; filename: string }) {
-    if (kind !== "wasmUrl" || filename !== "jbig2.wasm") {
-      throw new Error(`Unsupported PDF resource: ${filename}`);
-    }
-    const response = await fetch(new URL("pdfjs-dist/wasm/jbig2.wasm", import.meta.url));
-    if (!response.ok) throw new Error(`PDF decoder request failed: ${response.status}`);
-    return new Uint8Array(await response.arrayBuffer());
-  }
-}
-
 function PdfViewer({
   model,
   paperSelection,
@@ -9898,7 +9885,7 @@ function PdfViewer({
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         loadingTask = pdfjs.getDocument({
           url: model.paper.pdfUrl,
-          BinaryDataFactory: PaperBinaryDataFactory,
+          wasmUrl: "/pdfjs/",
         });
         const pdf = await loadingTask.promise;
         if (cancelled) {

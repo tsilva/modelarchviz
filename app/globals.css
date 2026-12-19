@@ -1,3 +1,5 @@
+@import "./icons/symbols.css";
+
 :root {
   color-scheme: light;
   --bg: #f5f6fa;
@@ -144,7 +146,7 @@ textarea:focus-visible {
 .model-select {
   width: min(29vw, 340px);
   appearance: none;
-  background: #ffffffc9 url("./icons/tabler/chevron-down.svg") right .7em center / 1em no-repeat;
+  background: #ffffffc9 var(--tabler-chevron-down) right .7em center / 1em no-repeat;
   padding-right: 2em;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -218,27 +220,27 @@ textarea:focus-visible {
 }
 
 /* Tabler Icons 3.34.1 and Devicon 2.17.0, licenses in app/icons. */
-.architecture { --symbol: url("./icons/tabler/adjustments-horizontal.svg"); }
-.code { --symbol: url("./icons/tabler/code.svg"); }
-.paper { --symbol: url("./icons/tabler/file-text.svg"); }
-.chat { --symbol: url("./icons/tabler/message-circle.svg"); }
-.search { --symbol: url("./icons/tabler/search.svg"); }
-.external { --symbol: url("./icons/tabler/arrow-up-right.svg"); }
-.down { --symbol: url("./icons/tabler/chevron-down.svg"); }
-.right { --symbol: url("./icons/tabler/chevron-right.svg"); }
-.input { --symbol: url("./icons/tabler/layout-navbar.svg"); }
-.group, .mlp { --symbol: url("./icons/tabler/stack.svg"); }
-.linear { --symbol: url("./icons/tabler/align-left.svg"); }
-.activation { --symbol: url("./icons/tabler/ease-in-out.svg"); }
-.target { --symbol: url("./icons/tabler/target.svg"); }
-.head { --symbol: url("./icons/tabler/chart-bar.svg"); }
-.conv, .embedding { --symbol: url("./icons/tabler/grid-dots.svg"); }
-.recurrent { --symbol: url("./icons/tabler/repeat.svg"); }
-.attention { --symbol: url("./icons/tabler/focus-2.svg"); }
-.reshape, .norm { --symbol: url("./icons/tabler/resize.svg"); }
-.pool, .dropout { --symbol: url("./icons/tabler/filter.svg"); }
-.residual { --symbol: url("./icons/tabler/layers-linked.svg"); }
-.concat { --symbol: url("./icons/tabler/arrows-join.svg"); }
+.architecture { --symbol: var(--tabler-adjustments-horizontal); }
+.code { --symbol: var(--tabler-code); }
+.paper { --symbol: var(--tabler-file-text); }
+.chat { --symbol: var(--tabler-message-circle); }
+.search { --symbol: var(--tabler-search); }
+.external { --symbol: var(--tabler-arrow-up-right); }
+.down { --symbol: var(--tabler-chevron-down); }
+.right { --symbol: var(--tabler-chevron-right); }
+.input { --symbol: var(--tabler-layout-navbar); }
+.group, .mlp { --symbol: var(--tabler-stack); }
+.linear { --symbol: var(--tabler-align-left); }
+.activation { --symbol: var(--tabler-ease-in-out); }
+.target { --symbol: var(--tabler-target); }
+.head { --symbol: var(--tabler-chart-bar); }
+.conv, .embedding { --symbol: var(--tabler-grid-dots); }
+.recurrent { --symbol: var(--tabler-repeat); }
+.attention { --symbol: var(--tabler-focus-2); }
+.reshape, .norm { --symbol: var(--tabler-resize); }
+.pool, .dropout { --symbol: var(--tabler-filter); }
+.residual { --symbol: var(--tabler-layers-linked); }
+.concat { --symbol: var(--tabler-arrows-join); }
 
 .icon {
   width: 16px;
@@ -897,7 +899,7 @@ textarea:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ink);
-  background: url("./icons/devicon/python-original.svg") left center / 1.36em no-repeat;
+  background: var(--devicon-python-original) left center / 1.36em no-repeat;
   padding-left: 1.95em;
   line-height: 1.55;
   font-size: 1.33em;

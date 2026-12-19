@@ -46,3 +46,15 @@ test("CI generates model inputs once before reusing them for type checking and b
   assert.match(ci, /run: pnpm test\n[\s\S]*run: pnpm exec tsc --noEmit\n[\s\S]*node --test scripts\/model-highlight-catalog\.test\.mjs\s+pnpm exec next build\n[\s\S]*git diff --exit-code/);
   assert.doesNotMatch(ci, /pnpm (?:run )?(?:generate:model-artifacts|build|typecheck)\b/);
 });
+
+test("the published stylesheet bundles the local icons without separate SVG assets", async () => {
+  const { iconCss } = await import("./generate-icon-css.mjs");
+  const styles = readFileSync("app/globals.css", "utf8");
+  const icons = readFileSync("app/icons/symbols.css", "utf8");
+  assert.equal(icons, iconCss());
+  assert.match(styles, /@import "\.\/icons\/symbols\.css"/);
+  assert.doesNotMatch(styles, /url\([^)]*\.svg/);
+  for (const [, name] of styles.matchAll(/var\((--(?:devicon|tabler)-[\w-]+)\)/g)) {
+    assert.ok(icons.includes(name + ":"), name);
+  }
+});
