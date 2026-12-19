@@ -1,6 +1,6 @@
 # Production delivery
 
-A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After secret scanning, it calls `production-runtime-sync.yml` in public `tsilva/.github`. That entry point calls the trusted OIDC workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `next-release.yml` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
+A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After secret scanning, it calls `vercel-fleet.yml` in public `tsilva/.github`. That entry point calls the trusted OIDC workflow at a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. The separate `broker-next.yml` entry point builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
 
 On main pushes CI scans the exact file snapshot alongside application checks.
 The shared eligibility workflow checks CI and compares changes concurrently.
@@ -18,7 +18,7 @@ superseded runs cannot deploy. Manual and secret-change relay dispatches remain
 available, but fail immediately if the latest exact-commit CI is not already
 successful. CI artifacts and caches are not imported into the trusted sync job.
 
-Infisical remains the source of application secrets. The shared GitHub reader has Viewer access to the assigned production vaults, and the completed rollout requires its server-side OIDC policy to match the exact approved reusable workflow revision, caller repository IDs, owner ID, main branch and Production context. The trusted `apps.json` selects the source vault and destination from the immutable caller repository ID; app files and inputs cannot change that mapping. The reader itself can access all assigned vaults inside the trusted job. The Infisical reader token stays in the trusted job, which sends the allowlisted values only to their configured Production destination. The Vercel deployment credential remains in this repository's GitHub Production environment.
+Infisical remains the source of application secrets. The shared GitHub reader has Viewer access to the assigned production vaults, and the completed rollout requires its server-side OIDC policy to match the exact approved reusable workflow revision, caller repository IDs, owner ID, main branch and Production context. The trusted `apps.json` selects the source vault and destination from the immutable caller repository ID; app files and inputs cannot change that mapping. The reader itself can access all assigned vaults inside the trusted job. The Infisical reader token stays in the trusted job, which sends the allowlisted values only to their configured Production destination. The pinned deployment broker reads `VERCEL_TOKEN` through GitHub OIDC from the isolated `modelarchviz-vercel-broker` Infisical project (`prod`, root). Only trusted Vercel operations receive the credential. The build and Cloudflare asset publisher never receive it.
 
 The shared [trust contract](https://github.com/tsilva/.github/blob/main/.github/actions/production-delivery/README.md) explains how the protected `main` entry points and the immutable OIDC workflow work together. Source/destination mappings, credential handling and boundary tests are maintained centrally; no app code executes in the privileged job.
 
@@ -28,7 +28,7 @@ Automatic secret-change delivery uses a standalone Cloudflare Worker with a priv
 
 Use **Actions → Production delivery → Run workflow → main** to recover after fixing a failed workflow. A relay acknowledgement confirms durable acceptance, and a GitHub dispatch acknowledgement confirms only that the run was accepted. Neither confirms deployment success. There is no polling schedule. Deployment credentials expire after one year and need rotation before expiry.
 
-Native Infisical syncs are disabled after this workflow has successfully replaced them. Updating a deployment credential in GitHub does not replace application keys in Infisical.
+Native Infisical syncs are disabled after this workflow has successfully replaced them. Rotate the deployment credential in its dedicated Infisical project independently of application keys.
 
 Production chat calls OpenRouter directly using the production vault's `OPENROUTER_API_KEY`. AgentBridge is used only for local development and is not in the production delivery allowlist. The default production model is `deepseek/deepseek-v4.1-flash-1017`, with reasoning disabled and a 900-token response limit; `OPENROUTER_MODEL` can override it in the deployment environment. Vercel previews also require their own OpenRouter key, configured separately; this workflow does not modify preview variables.
 
@@ -54,7 +54,7 @@ Manual and secret-change dispatches still require successful CI and bypass this 
 
 ## Immutable public files
 
-The pinned shared `next-release.yml` sets `NEXT_R2=true` for staging.
+The pinned shared `broker-next.yml` sets `NEXT_R2=true` for staging.
 After sealing source maps it extracts Next.js browser assets and the public paper PDFs.
 The public origin is `https://assets-modelarchviz.tsilva.eu`. Keep the Worker matched
 to the reviewed workflow revision and the site bucket. Only public assets

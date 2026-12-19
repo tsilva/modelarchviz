@@ -31,7 +31,8 @@ test("the public paper index binds every PDF to its exact contents", async () =>
 
 test("the registered Next.js publisher runs without a local receipt", () => {
   const workflow = readFileSync(".github/workflows/production-delivery.yml", "utf8");
-  assert.match(workflow, /uses: tsilva\/\.github\/\.github\/workflows\/next-release\.yml@[a-f0-9]{40}\s/);
+  assert.match(workflow, /uses: tsilva\/\.github\/\.github\/workflows\/broker-next\.yml@[a-f0-9]{40}\s/);
+  assert.doesNotMatch(workflow, /VERCEL_TOKEN|secrets:\s*inherit/);
   assert.match(workflow, /project_name: modelarchviz\s/);
   assert.match(workflow, /cache-contract: true/);
   assert.match(workflow, /purge-homepage: true/);
