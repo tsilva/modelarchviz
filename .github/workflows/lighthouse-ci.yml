@@ -19,7 +19,7 @@ concurrency:
 # This separate schedule scores the last promoted release.
 jobs:
   audit:
-    uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@8468b0aef6c14481de3a1b9eeb54731ee19e177c
+    uses: tsilva/.github/.github/workflows/daily-lighthouse.yml@b5eee5cae93a2a78ba2b60ec1232efe78fe057c3
     with:
       url: "https://modelarchviz.tsilva.eu/"
       shared-browser: true
