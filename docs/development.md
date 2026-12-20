@@ -18,7 +18,7 @@ The chat pane calls AgentBridge during local development. Production and Vercel 
 
 ## Notes
 
-Build tooling pins `glob` 14.0.2, `minimatch` 11.0.1, `path-scurry` 3.0.0 and the nonrecursive matcher 1.0.1 to address glob cancellation and pattern amplification advisories. The seven-day package hold and existing exception are retained; the new exceptions cover only these exact user-approved versions.
+The overrides in `pnpm-workspace.yaml` pin the glob and matching libraries to address cancellation and pattern amplification advisories. Every package, including these overrides, must be at least 1,440 minutes (24 hours) old. There are no exceptions.
 
 Sentry 11 uses the `@sentry/nextjs/config` build entry point and enables logs by default. Client and server integrations retain tracing and replay settings and explicitly disable personal, request, queue, and content data collection.
 The paper viewer uses the generated worker from the installed PDF.js version.
