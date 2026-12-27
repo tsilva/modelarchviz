@@ -130,3 +130,5 @@ response may arrive first.
 The homepage and model detail pages are immutable within a release. The model catalog supplies the allowed route IDs. Preserve the separate chat API, canonical metadata, source bundles, notebooks and PDF resources.
 
 The page entry points reject request-time rendering during the build. Production needs a reviewed shared packaging revision that also converts the Vercel prerenders to static HTML and React navigation files. A successful Next.js build alone does not establish that conversion. Verify the staged file inventory, canonical URLs, client navigation, missing-path behavior and Cloudflare cache bypasses before promotion. Preserve the previous deployment and its immutable assets for rollback.
+
+Keep the build-time deployment ID in the prebuilt chat function. The runtime has no separate `NEXT_DEPLOYMENT_ID`. After promotion, verify that a GET to `/api/chat` returns 405 and an empty JSON POST returns 400 without contacting the model provider. Both responses must bypass shared caching.
