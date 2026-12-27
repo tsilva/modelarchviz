@@ -11,7 +11,7 @@
     "test:notebooks": "node --test scripts/model-notebooks.test.mjs",
     "test": "pnpm test:dependencies && pnpm test:highlights && pnpm test:routes && pnpm test:notebooks",
     "dev": "pnpm generate:model-artifacts && node scripts/dev-server.mjs",
-    "build": "pnpm generate:model-artifacts && node --test scripts/model-highlight-catalog.test.mjs && next build",
+    "build": "pnpm generate:model-artifacts && node --test scripts/model-highlight-catalog.test.mjs && next build && node scripts/check-chat-build.mjs",
     "start": "next start",
     "typecheck": "pnpm generate:model-artifacts && tsc --noEmit",
     "dev:app": "pnpm generate:model-artifacts && node scripts/dev-server.mjs"
