@@ -4,6 +4,9 @@ import ModelArchVizApp from "../../model-arch-viz-app";
 import { getModelRoute, modelCatalog, modelRoutePath, siteConfig } from "../../model-routes";
 import { getModelSourceBundle } from "../../model-source-bundle";
 
+export const dynamic = "error";
+export const dynamicParams = false;
+
 type ModelPageProps = {
   params: Promise<{
     modelId: string;
