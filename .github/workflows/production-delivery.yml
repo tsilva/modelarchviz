@@ -37,7 +37,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@d2a716e102a5a808fba4b668e515537f44246bc1
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@d0659520b3a49cd14c52652eb5e9acec8b1e7a2e
     with:
       audit: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) }}
 
@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/release-eligibility.yml@d2a716e102a5a808fba4b668e515537f44246bc1
+    uses: tsilva/.github/.github/workflows/release-eligibility.yml@d0659520b3a49cd14c52652eb5e9acec8b1e7a2e
 
   deliver:
     needs: eligibility
@@ -65,7 +65,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@d2a716e102a5a808fba4b668e515537f44246bc1
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@d0659520b3a49cd14c52652eb5e9acec8b1e7a2e
     with:
       operation: sync
 
@@ -76,7 +76,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-next.yml@d2a716e102a5a808fba4b668e515537f44246bc1
+    uses: tsilva/.github/.github/workflows/broker-next.yml@d0659520b3a49cd14c52652eb5e9acec8b1e7a2e
     with:
       cache-contract: true
       purge-homepage: true
@@ -97,4 +97,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@d2a716e102a5a808fba4b668e515537f44246bc1
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@d0659520b3a49cd14c52652eb5e9acec8b1e7a2e
