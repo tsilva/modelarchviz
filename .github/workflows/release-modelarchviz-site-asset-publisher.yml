@@ -21,7 +21,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/worker-release.yml@62102f5699fead6a5de5fdc54a85bcbd3c504d18
+    uses: tsilva/.github/.github/workflows/worker-release.yml@b8442b24cec0048b831c555567dfa77239b03d49
     with:
       worker: modelarchviz-site-asset-publisher
       revision: 62102f5699fead6a5de5fdc54a85bcbd3c504d18
