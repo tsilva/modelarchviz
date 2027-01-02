@@ -17,14 +17,14 @@ function lockedVersions(packageName) {
 test("formerly vulnerable packages stay on patched versions", () => {
   for (const [name, floor] of Object.entries({
     "@opentelemetry/core": "2.10.0",
-    "brace-expansion": "5.0.12",
+    "brace-expansion": "5.1.6",
     "fast-uri": "3.1.8",
     "nanoid": "3.3.19",
     "sharp": "0.35.5",
-    "glob": "14.0.6",
-    "minimatch": "11.0.8",
-    "path-scurry": "3.0.0",
-    "@isaacs/nonrecursive-glob-match": "1.1.0",
+    "glob": "15.0.14",
+    "minimatch": "11.0.26",
+    "path-scurry": "4.1.5",
+    "@isaacs/nonrecursive-glob-match": "1.1.13",
   })) {
     const versions = lockedVersions(name);
     // Sentry 11 removed this transitive; if it returns, its patched floor still applies.
